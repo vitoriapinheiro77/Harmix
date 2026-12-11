@@ -25,6 +25,13 @@
         font-size: 0.8rem;
     }
     .score-sheet-header strong { font-size: 1.65rem; text-align: center; }
+    .score-header-title-control {
+        display: inline-flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: 0.35rem;
+        max-width: 100%;
+    }
     .score-sheet-header span:last-child { text-align: right; }
     .score-header-editable {
         display: inline-block;
@@ -37,18 +44,43 @@
         border-bottom-color: currentColor;
         outline: none;
     }
-    .score-header-edit-input {
+    .score-sheet input.score-header-edit-input {
         box-sizing: border-box;
         min-width: 3.6rem;
-        margin: -0.15rem 0;
-        padding: 0.12rem 0.3rem;
-        color: inherit;
-        background: #fffdf8;
-        border: 1px solid #9c3d20;
-        border-radius: 0.2rem;
+        margin: -0.1rem 0 0;
+        padding: 0.06rem 0;
+        color: #1c1a17;
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid #756d62;
+        border-radius: 0;
+        outline: none;
         font: inherit;
     }
-    .score-header-title-input { width: min(100%, 28rem); text-align: center; font-weight: 700; }
+    .score-sheet input.score-header-edit-input:focus { border-bottom-color: #9c3d20; }
+    .score-sheet input.score-header-title-input { width: min(100%, 28rem); text-align: center; font-weight: 700; }
+    .score-header-title-edit-button {
+        display: inline-grid;
+        width: 1rem;
+        height: 1rem;
+        padding: 0;
+        place-items: center;
+        color: #756d62;
+        background: transparent;
+        border: 0;
+        border-radius: 0.15rem;
+        cursor: pointer;
+        opacity: 0.62;
+        transition: color 120ms ease, opacity 120ms ease;
+        vertical-align: middle;
+    }
+    .score-header-title-edit-button:hover,
+    .score-header-title-edit-button:focus-visible {
+        color: #9c3d20;
+        opacity: 1;
+        outline: none;
+    }
+    .score-header-title-edit-button svg { display: block; width: 0.85rem; height: 0.85rem; }
     .score-header-artist-input { width: min(100%, 15rem); text-align: right; }
     .score-header-key-input { width: 3.6rem; text-align: center; }
     .score-header-bpm-input { width: 4.5rem; text-align: center; }
@@ -159,7 +191,12 @@
                 <div class="score-sheet">
                     <div class="score-sheet-header">
                         <span>Tom: <span id="scoreHeaderKey" class="score-header-editable" role="button" tabindex="0" data-header-field="key">{{ header_values.key }}</span> &nbsp; BPM: <span id="scoreHeaderBpm" class="score-header-editable" role="button" tabindex="0" data-header-field="bpm">{{ header_values.bpm }}</span></span>
-                        <strong><span id="scoreHeaderTitle" class="score-header-editable" role="button" tabindex="0" data-header-field="title">{{ header_values.title }}</span></strong>
+                        <strong class="score-header-title-control">
+                            <span id="scoreHeaderTitle" class="score-header-editable" role="button" tabindex="0" data-header-field="title">{{ header_values.title }}</span>
+                            <button id="scoreHeaderTitleEdit" class="score-header-title-edit-button" type="button" aria-label="Editar título da partitura" title="Editar título">
+                                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 16.5V20h3.5L18.3 9.2l-3.5-3.5L4 16.5Zm13.2-8.7 1.1-1.1a1.5 1.5 0 0 1 2.1 0l.9.9a1.5 1.5 0 0 1 0 2.1l-1.1 1.1-3.1-3.1Z" fill="currentColor"/></svg>
+                            </button>
+                        </strong>
                         <span><span id="scoreHeaderArtist" class="score-header-editable" role="button" tabindex="0" data-header-field="artist">{{ header_values.artist }}</span></span>
                     </div>
                     <div id="scoreVisual" class="score-visual" aria-label="Partitura em SVG"></div>
@@ -373,6 +410,13 @@
                     openHeaderEditor(element);
                 }
             });
+        });
+
+        document.getElementById('scoreHeaderTitleEdit').addEventListener('click', function () {
+            const titleElement = document.getElementById('scoreHeaderTitle');
+            if (titleElement) {
+                openHeaderEditor(titleElement);
+            }
         });
 
         function closeEditor() {
