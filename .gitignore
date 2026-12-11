@@ -32,3 +32,5 @@ Thumbs.db
 # Arquivos locais da documentação/TCC
 output/tcc/
 tmp/tcc/
+/output/pdf/
+/tmp/
