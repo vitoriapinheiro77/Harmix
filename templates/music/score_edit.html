@@ -6,7 +6,42 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
 <style>
+    @media (min-width: 1181px) {
+        .score-editor-shell { transition: grid-template-columns 220ms ease; }
+        .score-editor-shell.is-sidebar-collapsed { grid-template-columns: 76px minmax(0, 1fr); }
+        .score-editor-shell.is-sidebar-collapsed .sidebar { padding-left: 12px; padding-right: 12px; }
+        .score-editor-shell.is-sidebar-collapsed .sidebar-brand { justify-content: center; }
+        .score-editor-shell.is-sidebar-collapsed .nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
+    }
+    .score-sidebar-heading { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 34px; }
+    .score-sidebar-heading .sidebar-brand { margin-bottom: 0; min-width: 0; }
+    .score-sidebar-toggle { flex: none; padding: 0.35rem 0.5rem; border: 1px solid var(--line); border-radius: 0.4rem; background: transparent; color: #c4b5fd; cursor: pointer; }
+    .score-sidebar-toggle:focus-visible { outline: 2px solid #b7a5ff; outline-offset: 2px; }
+    .score-editor-shell.is-sidebar-collapsed .sidebar-label { display: none; }
+    .score-editor-shell.is-sidebar-collapsed .score-sidebar-heading { flex-direction: column; }
+    .score-editor-shell.is-sidebar-collapsed .nav-icon, .score-editor-shell .brand-mark { flex: none; }
+    @media (max-width: 1180px) {
+        .score-editor-shell.is-sidebar-collapsed .sidebar-nav { display: flex; flex-wrap: wrap; }
+        .score-editor-shell.is-sidebar-collapsed .score-sidebar-heading { flex-direction: row; }
+    }
+    @media (prefers-reduced-motion: reduce) { .score-editor-shell { transition: none; } }
     .score-render-card { overflow: hidden; }
+    .score-workspace { display: flex; align-items: flex-start; gap: 1rem; min-width: 0; }
+    .score-palette { flex: 0 0 260px; min-width: 0; border: 1px solid #34394b; border-radius: 0.8rem; background: #171c2a; color: #e9eaf3; overflow: hidden; }
+    .score-palette-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.9rem 1rem; }
+    .score-palette-header strong { font-size: 0.9rem; }
+    .score-palette-toggle { padding: 0.35rem 0.5rem; border: 1px solid #42485c; border-radius: 0.4rem; background: transparent; color: #c6b7ff; cursor: pointer; }
+    .score-palette-toggle:focus-visible, .score-palette summary:focus-visible { outline: 2px solid #b7a5ff; outline-offset: -2px; }
+    .score-palette details { border-top: 1px solid #34394b; }
+    .score-palette summary { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.85rem 1rem; cursor: pointer; font-size: 0.85rem; font-weight: 600; list-style: none; }
+    .score-palette summary::-webkit-details-marker { display: none; }
+    .score-palette summary::after { content: '+'; color: #b7a5ff; font-size: 1.1rem; }
+    .score-palette details[open] summary::after { content: '−'; }
+    .score-palette-placeholder { padding: 0 1rem 1rem; color: #a7aec2; font-size: 0.8rem; line-height: 1.5; }
+    .score-palette.is-collapsed { flex-basis: auto; }
+    .score-palette.is-collapsed .score-palette-header strong, .score-palette.is-collapsed .score-palette-content { display: none; }
+    .score-workspace .score-sheet { flex: 1 1 0; min-width: 0; }
+    @media (max-width: 700px) { .score-workspace { flex-direction: column; } .score-palette, .score-palette.is-collapsed, .score-workspace .score-sheet { width: 100%; flex-basis: auto; } }
     .score-sheet {
         overflow-x: auto;
         padding: clamp(1rem, 3vw, 2.5rem);
@@ -150,13 +185,13 @@
 {% endblock %}
 
 {% block content %}
-<div class="dashboard-shell">
+<div class="dashboard-shell score-editor-shell" id="scoreEditorShell">
     <aside class="sidebar" aria-label="Menu principal">
-        <a class="sidebar-brand" href="{% url 'home' %}"><span class="brand-mark">H</span><span>Harmix</span></a>
-        <nav class="sidebar-nav">
-            <a class="nav-item" href="{% url 'home' %}"><span class="nav-icon">D</span>Dashboard</a>
-            <a class="nav-item active" href="{% url 'music:project_list' %}"><span class="nav-icon">M</span>Minhas musicas</a>
-            <a class="nav-item" href="{% url 'music:project_detail' project.pk %}"><span class="nav-icon">P</span>Projeto</a>
+        <div class="score-sidebar-heading"><a class="sidebar-brand" href="{% url 'home' %}" aria-label="Harmix - início"><span class="brand-mark">H</span><span class="sidebar-label">Harmix</span></a><button id="scoreSidebarToggle" class="score-sidebar-toggle" type="button" aria-expanded="true" aria-controls="scoreSidebarNav" aria-label="Recolher menu principal" title="Recolher menu principal">&#x25C0;</button></div>
+        <nav class="sidebar-nav" id="scoreSidebarNav">
+            <a class="nav-item" href="{% url 'home' %}" aria-label="Dashboard" title="Dashboard"><span class="nav-icon" aria-hidden="true">D</span><span class="sidebar-label">Dashboard</span></a>
+            <a class="nav-item active" href="{% url 'music:project_list' %}" aria-label="Minhas músicas" title="Minhas músicas"><span class="nav-icon" aria-hidden="true">M</span><span class="sidebar-label">Minhas musicas</span></a>
+            <a class="nav-item" href="{% url 'music:project_detail' project.pk %}" aria-label="Projeto" title="Projeto"><span class="nav-icon" aria-hidden="true">P</span><span class="sidebar-label">Projeto</span></a>
         </nav>
     </aside>
 
@@ -188,6 +223,17 @@
             <section class="pipeline-card score-render-card">
                 <div class="section-heading compact"><span class="eyebrow">Partitura visual</span><h2>{{ project.title }}</h2></div>
                 {% if score_data.structure.measures %}
+                <div class="score-workspace">
+                <aside class="score-palette" aria-label="Ferramentas da partitura">
+                    <div class="score-palette-header"><strong>Ferramentas</strong><button class="score-palette-toggle" id="scorePaletteToggle" type="button" aria-expanded="true" aria-controls="scorePaletteContent" aria-label="Recolher ferramentas" title="Recolher ferramentas">&#x25C0;</button></div>
+                    <div class="score-palette-content" id="scorePaletteContent">
+                        <details><summary>Armaduras de clave</summary><p class="score-palette-placeholder">Ferramentas de armadura de clave.</p></details>
+                        <details><summary>Fórmulas de compasso</summary><p class="score-palette-placeholder">Ferramentas de fórmula de compasso.</p></details>
+                        <details><summary>Repetições e saltos</summary><p class="score-palette-placeholder">Ferramentas de repetições e saltos.</p></details>
+                        <details><summary>Cabeça de notas</summary><p class="score-palette-placeholder">Ferramentas de cabeça de notas.</p></details>
+                        <details><summary>Aparência</summary><p class="score-palette-placeholder">Ferramentas de aparência da partitura.</p></details>
+                    </div>
+                </aside>
                 <div class="score-sheet">
                     <div class="score-sheet-header">
                         <span>Tom: <span id="scoreHeaderKey" class="score-header-editable" role="button" tabindex="0" data-header-field="key">{{ header_values.key }}</span> &nbsp; BPM: <span id="scoreHeaderBpm" class="score-header-editable" role="button" tabindex="0" data-header-field="bpm">{{ header_values.bpm }}</span></span>
@@ -201,6 +247,7 @@
                     </div>
                     <div id="scoreVisual" class="score-visual" aria-label="Partitura em SVG"></div>
                 </div>
+                </div>
                 {{ score_data.structure.measures|json_script:"scoreMeasuresData" }}
                 {{ header_original_values|json_script:"scoreHeaderOriginalData" }}
                 {% else %}
@@ -211,9 +258,32 @@
     </main>
 </div>
 
+<script>
+    (function () {
+        const toggle = document.getElementById('scoreSidebarToggle');
+        toggle.addEventListener('click', function () {
+            const collapsed = document.getElementById('scoreEditorShell').classList.toggle('is-sidebar-collapsed');
+            const label = collapsed ? 'Expandir menu principal' : 'Recolher menu principal';
+            toggle.setAttribute('aria-expanded', String(!collapsed));
+            toggle.setAttribute('aria-label', label);
+            toggle.title = label;
+            toggle.textContent = collapsed ? '▶' : '◀';
+        });
+    })();
+</script>
+
 {% if score_data.structure.measures %}
 <script>
     (function () {
+        const paletteToggle = document.getElementById('scorePaletteToggle');
+        paletteToggle.addEventListener('click', function () {
+            const collapsed = paletteToggle.closest('.score-palette').classList.toggle('is-collapsed');
+            paletteToggle.setAttribute('aria-expanded', String(!collapsed));
+            const label = collapsed ? 'Expandir ferramentas' : 'Recolher ferramentas';
+            paletteToggle.setAttribute('aria-label', label);
+            paletteToggle.title = label;
+            paletteToggle.textContent = collapsed ? '▶' : '◀';
+        });
         const svgNamespace = 'http://www.w3.org/2000/svg';
         const measuresElement = document.getElementById('scoreMeasuresData');
         const headerOriginalElement = document.getElementById('scoreHeaderOriginalData');
